@@ -60,7 +60,7 @@ Guyv's_BF1bot_Options/
 
 `frosty/` 里两份 MOD 二选一：
 
-- `BF1-Bolt-Action.fbmod`：每个兵种只多出**本阵营**的栓动步枪（美国为 M1903 步兵版，非实验版）；
+- `BF1-Bolt-Action.fbmod`：每个兵种只多出**本阵营**的栓动步枪；
 - `BF1-Bolt-Action-All.fbmod`：每个兵种多出**全部 15 把**栓动步枪。
 
 用 Frosty Mod Manager 添加 → 勾选 → Apply，生成 `ModData/<方案名>`；回到本工具勾选「大栓模式」并保存。
