@@ -80,9 +80,7 @@ Guyv's_BF1bot_Options/
 
 ## 鸣谢
 
-本项目能存在，离不开这些开源/社区成果：
-
-- **BF1BOT**（`BF1BOT_3779779 Pre-Alpha v0.3`）——作者 **Misaka_Mikoto_01**。没有这个离线人机模组，就没有本项目的一切。本项目不包含、不修改原版模组文件，只在运行时对它做内存热补丁。
+- **BF1BOT**（`BF1BOT_3779779 Pre-Alpha v0.3`）——作者 **Misaka_Mikoto_01**。
 - **BF1BOT AI Patch**（[moom1zzziii-glitch/bf1_bot-Optimize](https://github.com/moom1zzziii-glitch/bf1_bot-Optimize)）——作者 **Slion-Holnfs / bf1_bot-Optimize Contributors**。本项目的代理正是基于它开源的「`dinput8.dll` 代理加载 + 按 RVA 运行时热补丁 + 原生函数钩子（hook）接管 bot 行为」这套技术方案改造而来；没有这套基础，本项目无从下手。
 - **battlefield-director**（[siilm/battlefield-director](https://github.com/siilm/battlefield-director)）——提供了「人机近距开火反应窗」与「手雷烟雾视线遮挡」的原始观测思路。
 
