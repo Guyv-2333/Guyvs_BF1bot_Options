@@ -80,6 +80,26 @@ Guyv's_BF1bot_Options/
 - 少数精简系统若提示缺少 `vcruntime140.dll` / `msvcp140.dll`，安装 VC++ 2015-2022 运行库；
 - exe 未签名，SmartScreen 提示「未知发布者」时选择仍要运行。
 
+## 与BF1BOT AI Patch的兼容使用
+
+本工具可以与 [BF1BOT AI Patch](https://github.com/moom1zzziii-glitch/bf1_bot-Optimize)（下称 AI Patch）同时使用，两者不冲突。
+
+**推荐顺序**：
+
+1. 先按 AI Patch 的说明完整安装它（含补丁表和配置）；
+2. 打开本工具，选择游戏目录，点「安装/更新代理」——只替换 `dinput8.dll`，补丁表保留；
+3. 调整参数并点「保存配置」；
+4. 启动游戏。此时 AI Patch 的 119 条补丁 + 本工具的反应延迟 / 瞄准偏移 / 大栓模式 / 禁用迫击炮同时生效。
+
+**注意**：
+
+- AI Patch 的「一键部署」或更新会把自己的代理写回去，本工具的功能会暂时失效，再点一次本工具的「安装/更新代理」即可；
+- AI Patch 的配置界面只修改它认识的参数，本工具写入的 `bot_reaction_far_ms`、`bot_reaction_near_ms`、`bot_aim_offset_deg`、`bot_bolt_action_only`、`bot_no_mortar` 会保留在 `bf1bot_tweaks.ini` 中；
+- 不装 AI Patch 也能单独使用，只是没有 AI Patch 的 AI 行为补丁。
+
+**原理**：
+本工具的 `proxy/dinput8.dll` 基于 AI Patch 的代理源码（MIT）改造而来，是它的超集。只要游戏目录里保留 AI Patch 的 `bf1bot_patches.txt` 补丁表，我们的代理在启动时会自动加载并应用 AI Patch 的全部补丁。
+
 ## 鸣谢
 
 - **BF1BOT**（`BF1BOT_3779779 Pre-Alpha v0.3`）——作者 **Misaka_Mikoto_01**。
