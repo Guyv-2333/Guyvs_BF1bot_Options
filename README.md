@@ -2,6 +2,11 @@
 
 BF1BOT v0.3的Bot调整工具：设置人机开火延迟、设置瞄准偏移、禁用 AI 迫击炮，并可使用fbmod开启人机大栓模式。
 
+<img width="1050" height="1014" alt="image" src="https://github.com/user-attachments/assets/84bf03f6-8ddb-4bf9-9168-4d7e870976ad" />
+
+
+
+
 # 注意
 
 -本项目并不提供 BF1BOT_3779779 Pre-Alpha v0.3 及游戏文件，请自行下载。
