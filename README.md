@@ -1,116 +1,139 @@
 # Guyv's BF1bot Options
 
-BF1BOT v0.3的Bot调整工具：设置人机开火延迟、设置瞄准偏移、禁用 AI 迫击炮，并可使用fbmod开启人机大栓模式。
-
-
-
-
+BF1BOT v0.3 的 Bot 调整工具：人机开火延迟、瞄准偏移、禁用 AI 迫击炮、大栓模式，以及**按兵种/按国家自定义人机武器**（硬规则 + 软规则两种模式）。
 
 # 注意
 
--本项目并不提供 BF1BOT_3779779 Pre-Alpha v0.3 及游戏文件，请自行下载。
+本项目并不提供 BF1BOT_3779779 Pre-Alpha v0.3 及游戏文件，请自行下载。
 
--本项目由AI辅助生成，但流程结构人工可控。
+---
 
 ## 目录结构
 
 ```
 Guyv's_BF1bot_Options/
 ├── Guyvs_BF1bot_Options.exe        ← 双击启动（单文件 exe，免安装）
-├── 启动游戏（带大栓MOD）.bat         ← 读本目录 game_dir.txt，直接启动游戏
-├── 一键卸载还原.bat                 ← 恢复安装前的 dinput8.dll
+├── 启动游戏（带fbmod）.bat         ← 自动选 ModData 方案并带 -dataPath 启动
+├── 一键卸载还原.bat                 ← 恢复安装前的 dinput8.dll（有确认提示）
 ├── uninstall.ps1                   ← 上面 bat 调用的还原脚本
+├── app/
+│   ├── Data/                       ← 武器数据（主武器 + 副武器名称）
+│   ├── proxy/dinput8.dll           ← 修改版代理，程序会自动安装
+│   ├── tools/WeaponForge.exe       ← fbmod 生成器（程序调用，不用手点）
+│   └── sdk/                        ← 内置 Frosty SDK（不需要装 Frosty Editor）
 ├── frosty/                          ← 两份寒霜 MOD
 │   ├── BF1-Bolt-Action.fbmod           （每阵营只用本国栓动）
 │   └── BF1-Bolt-Action-All.fbmod       （全部 15 把栓动都能用）
-├── proxy/
-│   └── dinput8.dll                 ← 修改版代理，程序会自动安装
-├── game_dir.txt                    ← 程序记住的游戏目录
+├── json/                           ← 生成的勾选清单（自动创建）
 ├── README.md
 ├── NOTICE.md
 └── LICENSE
 ```
 
-## 安装
+> `app/sdk` 已内置 Frosty SDK，**不需要安装 Frosty Editor**；
+> 生成 fbmod 仍然需要 **Frosty Mod Manager** 来安装/应用。
+
+---
+
+## 快速开始（独立版）
 
 1. 准备原版模组 BF1BOT v0.3（`dinput8.dll` 在游戏根目录）；
 2. 双击 `Guyvs_BF1bot_Options.exe`；
-3. 选择游戏目录（会自动记住）；
-4. 点 **「安装/更新代理」**（关键：会把原模组恢复成 `bf1bot.dll`，再放入我们的代理；只点「保存配置」不会装代理）；
-5. 按需要调参数 → 点 **「保存配置」**；
-6. 点 **「启动离线游戏」**（或双击 bat）。
+3. 选择游戏目录（会记住，下次自动读取）；
+4. 点 **「安装/更新代理」**（关键，只点保存不会装代理）；
+5. 按需要调参数 → **「保存配置」**；
+6. 用 **「启动离线游戏」** 或 `启动游戏（带fbmod）.bat` 进游戏。
 
-## 界面按钮
+> 如果之前装过 AI Patch：先装 AI Patch，再点本工具的「安装/更新代理」（只替换 `dinput8.dll`，保留补丁表），即可同时获得 AI Patch 补丁与本工具功能。
 
-| 按钮 | 作用 |
-|---|---|
-| 保存配置 | 写 `bf1bot_tweaks.ini`：反应延迟、瞄准偏移、大栓模式、禁用迫击炮 |
-| 安装/更新代理 | 备份并替换游戏目录的 `dinput8.dll`（蓝色主按钮，还原/重装后必须点） |
-| 检查大栓 MOD | 扫描 `ModData` 里有没有大栓 MOD 方案 |
-| 启动离线游戏 | 勾选大栓模式 → 带 `ModData` 启动；未勾选 → 直接启动 |
-| 一键卸载还原 | 恢复安装前的 `dinput8.dll`，移除本工具参数 |
+---
 
-## 参数
+## 功能说明
+
+### 人机调整
 
 | 参数 | 默认 | 作用 |
 |---|---|---|
-| 远处反应延迟 | 3500 ms | 人机在 >8 米发现玩家后至少等这么久才开火 |
+| 远处反应延迟 | 3500 ms | >8 米发现玩家后至少等这么久才开火 |
 | 近处反应延迟 | 2000 ms | ≤8 米内的反应延迟；0 沿用远处值 |
 | 瞄准偏移 | 1.5° | 人机瞄准的稳定随机偏移，0 关闭 |
-| 大栓模式 | 关 | 人机主武器只允许栓动步枪（玩家不受影响） |
 | 禁用 AI 迫击炮 | 关 | 人机不再携带/部署迫击炮（玩家不受影响） |
 
-## 大栓模式
+### 大栓模式
 
-`frosty/` 里两份 MOD 二选一：
+开启后，人机主武器只允许栓动步枪（**玩家不受影响**）。
+需要先在 Frosty Mod Manager 里安装 `frosty/BF1-Bolt-Action.fbmod` 或 `BF1-Bolt-Action-All.fbmod`。
 
-- `BF1-Bolt-Action.fbmod`：每个兵种只多出**本阵营**的栓动步枪（只有原厂无瞄具版本）；
-- `BF1-Bolt-Action-All.fbmod`：每个兵种多出**全部 15 把**栓动步枪。
+原理：fbmod 给每个阵营的 kit **追加**对应制式栓动（默认武器保留），代理只对 bot 否决非栓动。
 
-用 Frosty Mod Manager 添加 → 勾选 → Apply，生成 `ModData/<方案名>`；回到本工具勾选「大栓模式」并保存。
+### 自定义武器（两种模式）
+
+| | 硬规则 | 软规则 |
+|---|---|---|
+| 按钮 | 硬规则启用自定义武器 | 软规则启用自定义武器（玩家不受影响） |
+| fbmod | **替换**：清空默认武器，只留勾选的枪 | **追加**：默认武器保留，额外勾选的枪加进去 |
+| 玩家 | 受限（只能用勾选的枪） | 不受限（默认枪都在） |
+| 人机 | 只能用勾选的枪 | 只能用勾选的枪（代理钩子限制） |
+
+1. 在「兵种枪械配置」里勾选武器 → 用对应按钮导出 fbmod（会同时生成 `json/<名字>.selection.json` 清单）；
+2. 用 Frosty Mod Manager 安装该 fbmod；
+3. 在自定义武器模式里**下拉选择这个 fbmod**（旁边会显示「软规则 / 硬规则」）；
+4. 打开对应开关 → 「保存配置」（软规则会按所选 fbmod 的清单写钩子文件）；
+5. 「启动离线游戏」。
+
+> 注意：国家士兵配置只支持硬规则（代理无法区分 bot 所属国家）。
+
+### 兵种枪械配置
+
+- 四个兵种抽屉：突击兵 / 医疗兵 / 支援兵 / 侦察兵；
+- 每个抽屉里：四个兵种的主武器板块 + 一个「副武器」板块（通用 / 专属 / 特殊分组）；
+- 每个板块有「全选」，支持跨兵种 DIY（例如让突击兵用医疗兵的枪）；
+- 「导入现有 fbmod（修改勾选）」可以读取本工具生成的清单，回填勾选后再改。
+
+### 国家士兵配置
+
+- 6 个阵营：德意志帝国 / 奥匈帝国 / 意大利王国 / 英国 / 美国 / 奥斯曼帝国；
+- 按国家生成 fbmod（**硬规则**，玩家使用该国家时也会受限）。
+
+---
+
+## 生成与安装 fbmod
+
+1. 在配置页勾选武器，填 fbmod 名称，点「一键生成 fbmod 文件」（硬）或「一键导出软规则 fbmod」；
+2. 文件输出到程序目录的 `frosty/` 文件夹；
+3. 打开 **Frosty Mod Manager** → 添加该 .fbmod → 勾选 → **Apply**（生成 `ModData/<方案>`）；
+4. 回到本工具点「启动离线游戏」（勾选大栓/自定义武器模式会自动带 `-dataPath`）。
+
+> 首次生成需要初始化 Frosty SDK（约 4 分钟），之后会复用常驻进程，每次几秒。
+
+---
 
 ## 卸载
 
-双击 `一键卸载还原.bat`，或程序里的「一键卸载还原」按钮：
+双击 `一键卸载还原.bat`（会先确认 y/N），或程序里的「一键卸载还原」按钮：
+1. 从备份恢复 `dinput8.dll`；
+2. 从 `bf1bot_tweaks.ini` 移除本工具写入的参数；
+3. 删除安装记录。
 
-1. 从 `dinput8.dll.bak-reaction` 恢复（没有备份时用 `bf1bot.dll` 恢复）；
-2. 从 `bf1bot_tweaks.ini` 移除本工具的五个参数；
-3. 删除本工具的安装记录。
+---
 
-## 系统要求
+## 常见问题
 
-- Windows 10 1809+ / Windows 11；
-- 单文件自包含，不需要 .NET 或 Windows App SDK；
-- 少数精简系统若提示缺少 `vcruntime140.dll` / `msvcp140.dll`，安装 VC++ 2015-2022 运行库；
-- exe 未签名，SmartScreen 提示「未知发布者」时选择仍要运行。
+- **生成时提示工具启动失败**：确认整个文件夹完整解压（`app/tools/WeaponForge.exe` 在）；检查杀毒软件（Avast 会误杀 WeaponForge.exe，请加白名单）；
+- **首次生成很慢**：Frosty SDK 初始化约 4 分钟，之后每次几秒；
+- **只勾副武器不能生成**：游戏部署要求至少一把主武器，界面会提示「请选择至少一把主武器」；
+- **软规则不生效**：确认已勾「软规则启用自定义武器（玩家不受影响）」+ 已选对应的软规则 fbmod + 已保存配置；日志里应有 `custom_soft=1` 和 `custom_weapons: x/x/x/x`；
+- **Windows 10/11 首次运行**：exe 未签名，SmartScreen 提示「未知发布者」时选择仍要运行。
 
-## 与BF1BOT AI Patch的兼容使用
-
-本工具可以与 [BF1BOT AI Patch](https://github.com/moom1zzziii-glitch/bf1_bot-Optimize)（下称 AI Patch）同时使用，两者不冲突。
-
-**推荐顺序**：
-
-1. 先按 AI Patch 的说明完整安装它（含补丁表和配置）；
-2. 打开本工具，选择游戏目录，点「安装/更新代理」——只替换 `dinput8.dll`，补丁表保留；
-3. 调整参数并点「保存配置」；
-4. 启动游戏。此时 AI Patch 的 119 条补丁 + 本工具的反应延迟 / 瞄准偏移 / 大栓模式 / 禁用迫击炮同时生效。
-
-**注意**：
-
-- AI Patch 的「一键部署」或更新会把自己的代理写回去，本工具的功能会暂时失效，再点一次本工具的「安装/更新代理」即可；
-- AI Patch 的配置界面只修改它认识的参数，本工具写入的 `bot_reaction_far_ms`、`bot_reaction_near_ms`、`bot_aim_offset_deg`、`bot_bolt_action_only`、`bot_no_mortar` 会保留在 `bf1bot_tweaks.ini` 中；
-- 不装 AI Patch 也能单独使用，只是没有 AI Patch 的 AI 行为补丁。
-
-**原理**：
-本工具的 `proxy/dinput8.dll` 基于 AI Patch 的代理源码（MIT）改造而来，是它的超集。只要游戏目录里保留 AI Patch 的 `bf1bot_patches.txt` 补丁表，我们的代理在启动时会自动加载并应用 AI Patch 的全部补丁。
+---
 
 ## 鸣谢
 
-- **BF1BOT**（`BF1BOT_3779779 Pre-Alpha v0.3`）——作者 **Misaka_Mikoto_01**。
-- **BF1BOT AI Patch**（[moom1zzziii-glitch/bf1_bot-Optimize](https://github.com/moom1zzziii-glitch/bf1_bot-Optimize)）——作者 **Slion-Holnfs / bf1_bot-Optimize Contributors**。本项目的代理正是基于它开源的「`dinput8.dll` 代理加载 + 按 RVA 运行时热补丁 + 原生函数钩子（hook）接管 bot 行为」这套技术方案改造而来。
-- **battlefield-director**（[siilm/battlefield-director](https://github.com/siilm/battlefield-director)）——提供了「人机近距开火反应窗」与「手雷烟雾视线遮挡」的原始观测思路。
+- **BF1BOT**（`BF1BOT_3779779 Pre-Alpha v0.3`）——作者 **Misaka_Mikoto_01**。没有这个离线人机模组，就没有本项目；本项目不包含、不修改原版模组文件，只在运行时对它做内存热补丁。
+- **BF1BOT AI Patch**（[moom1zzziii-glitch/bf1_bot-Optimize](https://github.com/moom1zzziii-glitch/bf1_bot-Optimize)）——作者 **Slion-Holnfs / bf1_bot-Optimize Contributors**。本项目的代理基于它开源的「`dinput8.dll` 代理加载 + 按 RVA 运行时热补丁 + 原生函数钩子」方案改造；内置的 Frosty SDK 来自 FrostyToolsuite（MIT）。
+- **battlefield-director**（[siilm/battlefield-director](https://github.com/siilm/battlefield-director)）——提供了近距开火反应与手雷烟雾视线思路。
 
-以上项目均为 MIT 许可，本项目在修改与再分发时保留了它们的版权声明（见 `NOTICE.md`）。
+以上项目均为 MIT 许可，本项目在修改与再分发时保留了版权声明（见 `NOTICE.md`）。
 
 ## 说明
 
